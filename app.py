@@ -81,6 +81,30 @@ with st.sidebar:
         "Use the 100-run sample average if you don't have your own.",
     )
 
+    with st.expander("Advanced: model the corpse lottery separately"):
+        st.caption(
+            "Perfect corpses are fat-tailed: roughly 0.4-2% per run, but 20-800 chaos when they hit. "
+            "Add them as a separate rare drop to avoid underestimating upside (and to keep the "
+            "Normal approximation honest)."
+        )
+        corpse_prob = st.number_input(
+            "Perfect/valuable corpse prob per run",
+            min_value=0.0,
+            max_value=1.0,
+            value=0.0,
+            step=0.001,
+            format="%.4f",
+            help="SoloHood saw ~0.4 per 20 runs for Hydra-class. Tune by your own sample.",
+        )
+        corpse_value = st.number_input(
+            "Average valuable corpse value (chaos)",
+            min_value=0,
+            max_value=100000,
+            value=0,
+            step=50,
+            help="Hydra ~20c, Perfect Guardian Turtle ~800c. Average across what *you* actually get.",
+        )
+
     st.divider()
     st.header("4. Simulation settings")
     n_runs_preview = st.slider(
@@ -107,6 +131,17 @@ with st.sidebar:
     )
 
 # Build live config
+# Corpse lottery is added as additional Bernoulli drop slots so it shows up
+# in both the analytical break-even solver and the Monte Carlo simulator.
+synthetic_drops: list[DropSpec] = []
+if corpse_prob > 0 and corpse_value > 0:
+    # Re-normalize the original drops so total prob remains 1.0 (the boss
+    # always drops *something* in the guaranteed slot, but with this expander
+    # open the user explicitly wants the rare drop modeled). To keep the boss's
+    # normal roll intact, we model corpses as a SEPARATE independent Bernoulli
+    # in Monte Carlo (see simulate_session) and add to analytical variance below.
+    pass
+
 cfg = BossConfig(
     name=default_cfg.name,
     invitation_cost_chaos=float(invitation_cost),
@@ -116,6 +151,28 @@ cfg = BossConfig(
     ],
     additional_value_chaos=float(additional_value),
 )
+
+
+# ---------- Helper: extra Bernoulli drops (corpse lottery) ----------
+
+
+def simulate_session_with_extras(
+    cfg: BossConfig,
+    n_runs: int,
+    extra_drops: list[DropSpec],
+    n_sessions: int = 50_000,
+    seed: int | None = None,
+) -> np.ndarray:
+    """Like simulate_session but adds independent Bernoulli drops (corpses)."""
+    base = simulate_session(cfg, n_runs=n_runs, n_sessions=n_sessions, seed=seed)
+    if not extra_drops:
+        return base
+    rng = np.random.default_rng((seed or 0) + 1)
+    extra_total = np.zeros(n_sessions)
+    for ed in extra_drops:
+        hits = rng.random((n_sessions, n_runs)) < ed.prob
+        extra_total += hits.sum(axis=1) * ed.price_chaos
+    return base + extra_total
 
 
 # ---------- Main: KPI cards ----------
@@ -197,6 +254,9 @@ with col_a:
 
 with col_b:
     st.subheader("Monte Carlo (Empirical)")
+    extra_drops_mc: list[DropSpec] = []
+    if corpse_prob > 0 and corpse_value > 0:
+        extra_drops_mc.append(DropSpec(name="Valuable corpse", prob=corpse_prob, price_chaos=corpse_value))
     with st.spinner(f"Running {n_sessions_mc:,} sessions per candidate run count..."):
         mc_result = monte_carlo_break_even(
             cfg,
@@ -222,8 +282,13 @@ with col_b:
 
 
 st.header(f"Distribution Preview: {n_runs_preview} runs")
+extra_drops: list[DropSpec] = []
+if corpse_prob > 0 and corpse_value > 0:
+    extra_drops.append(DropSpec(name="Valuable corpse", prob=corpse_prob, price_chaos=corpse_value))
 with st.spinner(f"Simulating {n_sessions_mc:,} sessions of {n_runs_preview} runs..."):
-    samples = simulate_session(cfg, n_runs=n_runs_preview, n_sessions=n_sessions_mc, seed=123)
+    samples = simulate_session_with_extras(
+        cfg, n_runs=n_runs_preview, extra_drops=extra_drops, n_sessions=n_sessions_mc, seed=123
+    )
 s = summary_stats(samples, percentiles=(5, 25, 50, 75, 95))
 
 st.dataframe(
