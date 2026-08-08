@@ -1,0 +1,41 @@
+{
+  "boss": "The King in the Mists",
+  "league_assumption": "PoE 3.27+ Settlers / Keepers of the Flame (calibrate prices live)",
+  "fragment": {
+    "name": "An Audience with the King",
+    "cost_chaos_default": 30,
+    "cost_chaos_alternative": 40,
+    "cost_source": "Reddit 100-run (Nov 2025): 40c; SoloHood 20-run (Nov 2025): 30c; live poe.ninja",
+    "note": "Cost is highly league-dependent. Update before each session."
+  },
+  "guaranteed_unique_drop": {
+    "comment": "The King always drops exactly ONE of these four uniques. Drop probabilities from PoE Wiki (n=576).",
+    "drops": [
+      {"name": "The Untouched Soul", "prob": 0.40, "price_chaos_default": null, "note": "Use live price (poe.ninja or trade). Low chaos value."},
+      {"name": "Pragmatism", "prob": 0.35, "price_chaos_default": null, "note": "Use live price. Low chaos value."},
+      {"name": "The Light of Meaning", "prob": 0.20, "price_chaos_default": 650, "note": "Unid (650c default from Reddit 100-run). Identified ~2 divines (~2*200c); many rolls are bad — see video."},
+      {"name": "The Burden of Shadows", "prob": 0.05, "price_chaos_default": null, "note": "Use live price. Low chaos value."}
+    ]
+  },
+  "additional_drops": {
+    "comment": "Additional drops are probabilistic bonuses. Most have ~1c value individually; the only meaningful exceptions are valuable corpse items (Hydra, etc.) and the Endless Darkness divination card.",
+    "drops": [
+      {"name": "Hextoad Support", "prob": 0.06, "price_chaos_default": null},
+      {"name": "Hexpass Support", "prob": 0.10, "price_chaos_default": null},
+      {"name": "The Endless Darkness (div card)", "prob": null, "price_chaos_default": null, "note": "Set price live. Not boss-locked; drops from Ritual encounters in maps with the Audience-with-the-King reward pool."},
+      {"name": "High-value corpse item (1000+ Tribute)", "prob": 0.50, "price_chaos_default": null, "note": "Per Wiki: 50% chance. 20/30/50 split Perfect/Regular/Imperfect. Average ~1c per corpse except Hydra (~20c), Perfect Guardian Turtle (~4 div = ~800c in SoloHood sample), and rare Perfect variants. USE LIVE PRICE."}
+    ]
+  },
+  "session_parameters": {
+    "invitations_per_session_default": 100,
+    "loot_window_days": 0,
+    "note": "Light of Meaning unid holds value well over weeks; divination cards and uniques are league-volatile."
+  },
+  "sources": [
+    "https://www.poewiki.net/wiki/The_King_in_the_Mists (boss drop table, n=576)",
+    "https://www.reddit.com/r/pathofexile/comments/1t9cn8x/i_ran_100_the_king_in_the_mists_so_you_dont_have_to/ (100-run sample: 21 LoM, 650c unid, 40c fragment)",
+    "https://www.youtube.com/watch?v=aY1bHtUcPjI (SoloHood 20-run: 4 LoM unid, 1240c revenue incl. corpses, 30c fragment, 17 div/hour headline)",
+    "https://pathofprofits.com/ (live Standard pricing reference)",
+    "https://craniumviolence.github.io/ (cited Audience cost 85.8c in Curse of the Allflame league)"
+  ]
+}
